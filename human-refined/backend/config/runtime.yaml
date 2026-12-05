@@ -1,0 +1,16 @@
+application:
+  origin: ${APP_ORIGIN}
+  api_origin: ${API_ORIGIN}
+  listen_host: ${APP_LISTEN_HOST:-127.0.0.1}
+  listen_port: ${APP_LISTEN_PORT}
+
+sqlite:
+  file: ${SQLITE_FILE:-./data/reelflow.sqlite}
+
+private_storage:
+  source_and_package_root: ${PRIVATE_STORAGE_SOURCE_AND_PACKAGE_ROOT:-./data/private}
+  production_artifact_root: ${PRIVATE_STORAGE_PRODUCTION_ARTIFACT_ROOT:-./data/production}
+
+render_tools:
+  ffmpeg: ${FFMPEG_PATH:-ffmpeg}
+  ffprobe: ${FFPROBE_PATH:-ffprobe}

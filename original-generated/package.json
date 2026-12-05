@@ -1,0 +1,28 @@
+{
+  "name": "reelflow-toolchain",
+  "private": true,
+  "type": "module",
+  "packageManager": "npm@11.4.2",
+  "engines": {
+    "node": "20.20.2"
+  },
+  "workspaces": [
+    "frontend",
+    "backend"
+  ],
+  "scripts": {
+    "check": "npm run check --workspace frontend && npm run check --workspace backend && npm run check:worker-syntax --workspace backend",
+    "start:api": "npm run start --workspace backend",
+    "build:browser": "npm run build --workspace frontend",
+    "compile:imports": "tsc --noEmit -p toolchains/tsconfig.import-smoke.json",
+    "compile:source": "tsc --noEmit --noCheck -p frontend/tsconfig.json && tsc --noEmit --noCheck -p backend/tsconfig.json && npm run check:worker-syntax --workspace backend",
+    "compile:smoke": "npm run compile:imports && npm run compile:source && npm run build:browser"
+  },
+  "dependencies": {
+    "light-my-request": "6.5.0"
+  },
+  "devDependencies": {
+    "eslint": "10.16.0",
+    "typescript-eslint": "8.74.0"
+  }
+}

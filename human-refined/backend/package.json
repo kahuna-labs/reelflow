@@ -1,0 +1,30 @@
+{
+  "name": "@reelflow/server",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "tsx src/api/server.js",
+    "check": "tsc --noEmit -p tsconfig.json",
+    "check:worker-syntax": "node --check src/worker/render-worker.js",
+    "test:caption": "tsx --test ../tests/caption-workflow.test.ts ../tests/caption-save-authorization.test.ts",
+    "start:worker": "tsx src/worker/render-worker.js",
+    "lint": "eslint \"src/**/*.{js,ts,tsx}\""
+  },
+  "dependencies": {
+    "@fastify/cors": "11.4.3",
+    "@fastify/multipart": "9.0.3",
+    "archiver": "7.0.1",
+    "argon2": "0.41.1",
+    "better-sqlite3": "11.7.0",
+    "fastify": "5.2.1",
+    "tsx": "4.19.2",
+    "yauzl": "2.10.0"
+  },
+  "devDependencies": {
+    "@types/archiver": "6.0.3",
+    "@types/better-sqlite3": "7.6.12",
+    "@types/node": "20.17.10",
+    "@types/yauzl": "2.10.3",
+    "typescript": "5.6.3"
+  }
+}

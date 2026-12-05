@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en" data-result="pending">
+  <head>
+    <meta charset="utf-8" />
+    <title>Composition preview layer compositing</title>
+  </head>
+  <body>
+    <output>Running composition preview layer test…</output>
+    <script type="module">
+      import { compositeImageDataLayer } from "/frontend/src/controllers/editor/composition-preview-layer-compositor.mjs";
+
+      const assertPixel = (actual, expected, label) => {
+        const tolerance = 1;
+        if (
+          actual.some((channel, index) =>
+            Math.abs(channel - expected[index]) > tolerance,
+          )
+        ) {
+          throw new Error(
+            `${label}: expected ${expected.join(",")}, received ${actual.join(",")}`,
+          );
+        }
+      };
+
+      try {
+        const width = 4;
+        const destination = document.createElement("canvas");
+        destination.width = width;
+        destination.height = 1;
+        const destinationContext = destination.getContext("2d");
+        const layerCanvas = document.createElement("canvas");
+        layerCanvas.width = width;
+        layerCanvas.height = 1;
+        const layerContext = layerCanvas.getContext("2d");
+        if (destinationContext === null || layerContext === null) {
+          throw new Error("Chromium did not provide a 2D canvas context.");
+        }
+
+        destinationContext.fillStyle = "rgb(20, 40, 60)";
+        destinationContext.fillRect(0, 0, width, 1);
+
+        const lowerLayer = layerContext.createImageData(width, 1);
+        lowerLayer.data.set([
+          200, 0, 0, 255,
+          0, 0, 0, 0,
+          200, 100, 0, 255,
+          0, 0, 0, 0,
+        ]);
+        compositeImageDataLayer(
+          destinationContext,
+          layerCanvas,
+          layerContext,
+          lowerLayer,
+        );
+
+        const upperLayer = layerContext.createImageData(width, 1);
+        upperLayer.data.set([
+          0, 0, 200, 128,
+          0, 180, 0, 255,
+          255, 255, 255, 0,
+          0, 0, 0, 0,
+        ]);
+        compositeImageDataLayer(
+          destinationContext,
+          layerCanvas,
+          layerContext,
+          upperLayer,
+        );
+
+        const result = destinationContext.getImageData(0, 0, width, 1).data;
+        assertPixel([...result.slice(0, 4)], [100, 0, 100, 255], "blended top layer");
+        assertPixel([...result.slice(4, 8)], [0, 180, 0, 255], "opaque top layer");
+        assertPixel([...result.slice(8, 12)], [200, 100, 0, 255], "transparent top layer");
+        assertPixel([...result.slice(12, 16)], [20, 40, 60, 255], "canvas background");
+
+        document.documentElement.dataset.result = "pass";
+        document.querySelector("output").textContent =
+          "PASS: visual layers composite bottom-to-top over the opaque background.";
+      } catch (error) {
+        document.documentElement.dataset.result = "fail";
+        document.querySelector("output").textContent = String(error);
+      }
+    </script>
+  </body>
+</html>
